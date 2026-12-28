@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="CODEBREAKERS is a detective-style educational game that teaches computer science through six levels, clues, suspects, XP, lives and a leaderboard. Built with Python, PySide6 and MySQL.">
+<link rel="icon" href="data:,">
+<title>CODEBREAKERS Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060f1c; --bg2:#08182b; --panel:#0b1e33; --panel2:#0e2742;
+  --line:rgba(94,234,212,.18); --line2:rgba(148,197,255,.14);
+  --text:#e8f3fb; --muted:#a9bfd2; --faint:#7e97ad;
+  --teal:#2dd4bf; --teal2:#14b8a6; --cyan:#38bdf8; --amber:#fbbf24; --red:#fb7185;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Public Sans",system-ui,-apple-system,sans-serif;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* background texture */
+.bgfx{position:fixed;top:0;left:0;width:100%;height:100%;max-width:100vw;overflow:hidden;z-index:-1;background:
+  radial-gradient(900px 520px at 85% -5%,rgba(45,212,191,.16),transparent 60%),
+  radial-gradient(800px 500px at -10% 35%,rgba(56,189,248,.10),transparent 60%),
+  linear-gradient(180deg,#071426 0%,var(--bg) 55%)}
+.bgfx::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,197,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,197,255,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,black,transparent 70%)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(6,15,28,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line2)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-weight:800;letter-spacing:.14em;font-size:.92rem;text-decoration:none;min-height:44px}
+.brand-mark{width:34px;height:34px;border:1.5px solid var(--teal);border-radius:9px;display:grid;place-items:center;color:var(--teal);font-family:"IBM Plex Mono",monospace;font-size:.8rem;background:rgba(45,212,191,.08)}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;padding:10px 12px;border-radius:9px;min-height:44px;display:inline-flex;align-items:center}
+.nav-links a:hover{color:var(--text);background:rgba(148,197,255,.08)}
+.nav-gh{color:#04241f !important;background:var(--teal);font-weight:700}
+.nav-gh:hover{background:#5eead4 !important}
+
+/* hero */
+.hero{padding:64px 0 56px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.case-tag{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:rgba(45,212,191,.07);color:var(--teal);border-radius:999px;padding:7px 14px;font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.case-tag i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(45,212,191,.18)}
+h1{font-family:Sora,sans-serif;font-size:clamp(2rem,10.5vw,4.6rem);line-height:1.02;letter-spacing:.01em;margin:20px 0 6px;font-weight:800}
+h1 .break{color:var(--teal)}
+.tagline{font-family:Sora,sans-serif;font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:500;color:#cfe6f5;margin:10px 0 14px;line-height:1.35}
+.lede{color:var(--muted);font-size:1.05rem;max-width:34rem;margin:0 0 28px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;border-radius:12px;padding:14px 22px;min-height:52px;border:1px solid transparent;font-size:1rem}
+.btn-primary{background:var(--teal);color:#03211c;box-shadow:0 10px 30px rgba(45,212,191,.25)}
+.btn-primary:hover{background:#5eead4}
+.btn-ghost{border-color:var(--line);color:var(--text);background:rgba(14,39,66,.5)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn svg{flex:none}
+.repo-line{margin-top:16px;color:var(--faint);font-size:.9rem}
+.repo-line a{color:var(--cyan);text-decoration:none;word-break:break-all;padding:6px 0;display:inline-block}
+.repo-line a:hover{text-decoration:underline}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:38px}
+.stat{border:1px solid var(--line2);background:rgba(11,30,51,.65);border-radius:14px;padding:16px 14px}
+.stat b{display:block;font-family:Sora,sans-serif;font-size:1.45rem;line-height:1.1;color:var(--text)}
+.stat span{color:var(--faint);font-size:.82rem;font-weight:600;letter-spacing:.02em}
+
+/* mock game window */
+.mock{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#0d2440,#091a2f);box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);overflow:hidden}
+.mock-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line2);background:rgba(6,15,28,.55)}
+.dot{width:11px;height:11px;border-radius:50%}
+.mock-title{margin-left:8px;font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--muted)}
+.mock-body{padding:22px}
+.mock-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.mock-case{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.14em;color:var(--amber);text-transform:uppercase}
+.mock-level{font-family:Sora,sans-serif;font-weight:700;font-size:1.35rem;margin-top:2px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:.78rem;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;color:var(--muted);background:rgba(6,15,28,.5)}
+.chip b{color:var(--text)}
+.chip .heart{color:var(--red);letter-spacing:2px}
+.xpbar{height:9px;border-radius:99px;background:rgba(148,197,255,.14);margin:18px 0 6px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:64%;border-radius:99px;background:linear-gradient(90deg,var(--teal2),var(--teal),var(--cyan))}
+.xp-label{display:flex;justify-content:space-between;font-size:.78rem;color:var(--faint);font-family:"IBM Plex Mono",monospace}
+.mock-q{border:1px dashed rgba(251,191,36,.4);background:rgba(251,191,36,.05);border-radius:14px;padding:16px;margin:18px 0}
+.mock-q p{margin:0;color:#e9e2cf;font-size:.95rem}
+.mock-q .qtag{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;display:block;margin-bottom:6px}
+.binary{font-family:"IBM Plex Mono",monospace;font-size:1.15rem;letter-spacing:.35em;color:var(--teal);margin-top:10px}
+.mock-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{border:1px solid var(--line2);border-radius:14px;padding:14px;background:rgba(6,15,28,.45)}
+.mini h4{margin:0 0 6px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-family:"IBM Plex Mono",monospace;font-weight:600}
+.mini p{margin:0;font-size:.92rem;color:var(--muted)}
+.mini .unlocked{color:var(--teal);font-weight:700}
+.mock-note{padding:12px 22px 18px;color:var(--faint);font-size:.8rem;border-top:1px solid var(--line2)}
+
+/* sections */
+section{padding:56px 0}
+.sec-head{max-width:44rem;margin-bottom:30px}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+h2{font-family:Sora,sans-serif;font-size:clamp(1.7rem,4vw,2.3rem);margin:8px 0 10px;line-height:1.15}
+.sec-head p{color:var(--muted);margin:0;font-size:1.02rem}
+.alt{background:rgba(8,24,43,.55);border-block:1px solid var(--line2)}
+
+/* about */
+.about-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:start}
+.about-grid p{color:var(--muted);margin:0 0 16px;font-size:1.03rem}
+.about-grid p strong{color:var(--text)}
+.casefile{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:22px;position:relative}
+.casefile::before{content:"CASE FILE";position:absolute;top:-11px;left:18px;background:var(--bg);padding:0 10px;font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.18em;color:var(--amber)}
+.casefile dl{margin:0;display:grid;gap:0}
+.casefile .row{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px dashed var(--line2)}
+.casefile .row:last-child{border-bottom:0}
+.casefile dt{color:var(--faint);font-size:.9rem}
+.casefile dd{margin:0;font-weight:600;text-align:right;font-size:.95rem}
+
+/* levels */
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.level{border:1px solid var(--line2);background:var(--panel);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+.level::after{content:attr(data-num);position:absolute;right:8px;top:-14px;font-family:Sora,sans-serif;font-weight:800;font-size:5rem;color:rgba(45,212,191,.07);line-height:1}
+.level .lvl-tag{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+.level h3{font-family:Sora,sans-serif;font-size:1.3rem;margin:8px 0 8px}
+.level p{color:var(--muted);margin:0;font-size:.96rem;position:relative;z-index:1}
+.level.locked{opacity:.82}
+.level.locked .lvl-tag{color:var(--faint)}
+.lock-note{margin-top:18px;display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:.96rem}
+.lock-note svg{flex:none;margin-top:3px;color:var(--amber)}
+
+/* how it plays */
+.play-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feature{border:1px solid var(--line2);background:var(--panel);border-radius:var(--radius);padding:22px}
+.feature .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(45,212,191,.1);color:var(--teal);margin-bottom:14px}
+.feature h3{font-family:Sora,sans-serif;font-size:1.08rem;margin:0 0 7px}
+.feature p{color:var(--muted);margin:0;font-size:.95rem}
+.feature p b{color:var(--text)}
+
+/* scoring demo */
+.demo{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:24px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.demo h3{font-family:Sora,sans-serif;margin:0 0 6px;font-size:1.2rem}
+.demo p{color:var(--muted);margin:0;max-width:34rem;font-size:.97rem}
+.demo-panel{text-align:center;min-width:230px}
+.demo-score{font-family:"IBM Plex Mono",monospace;font-size:2.2rem;font-weight:600;line-height:1}
+.demo-score small{display:block;font-size:.72rem;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;margin-top:6px}
+.demo-lives{font-size:1.2rem;letter-spacing:4px;color:var(--red);margin:12px 0 4px;min-height:1.6em}
+.demo-lives .lost{color:rgba(251,113,133,.25)}
+.demo-msg{min-height:1.5em;color:var(--amber);font-size:.92rem;font-weight:600;margin:4px 0 12px}
+.demo-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dbtn{border:1px solid var(--line);background:rgba(6,15,28,.55);color:var(--text);border-radius:10px;padding:10px 14px;font-weight:600;font-size:.92rem}
+.dbtn:hover{border-color:var(--teal);color:var(--teal)}
+.dbtn:disabled{opacity:.4;cursor:not-allowed}
+.dbtn.reset{border-color:transparent;color:var(--faint)}
+
+/* tech */
+.tech-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tech{border:1px solid var(--line2);background:var(--panel);border-radius:var(--radius);padding:22px}
+.tech .tname{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal);font-size:1.02rem}
+.tech h3{font-family:Sora,sans-serif;font-size:1.05rem;margin:10px 0 7px}
+.tech p{color:var(--muted);margin:0;font-size:.94rem}
+
+/* files table */
+.table-wrap{border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:15px 20px;vertical-align:top}
+thead th{font-family:"IBM Plex Mono",monospace;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--line);background:rgba(6,15,28,.5);font-weight:600}
+tbody tr{border-bottom:1px solid var(--line2)}
+tbody tr:last-child{border-bottom:0}
+tbody tr:hover{background:rgba(45,212,191,.04)}
+td.file{font-family:"IBM Plex Mono",monospace;color:var(--cyan);font-weight:600;white-space:nowrap;font-size:.95rem}
+td{color:var(--muted);font-size:.97rem}
+
+/* run */
+.steps{display:grid;gap:14px;max-width:52rem;min-width:0}.step>*{min-width:0}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);min-width:0;gap:16px;border:1px solid var(--line2);background:var(--panel);border-radius:var(--radius);padding:20px}
+.step-num{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--teal);color:var(--teal);display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:700}
+.step h3{margin:6px 0 6px;font-family:Sora,sans-serif;font-size:1.05rem}
+.step p{color:var(--muted);margin:0 0 10px;font-size:.96rem}
+.step p:last-child{margin-bottom:0}
+code.inline{font-family:"IBM Plex Mono",monospace;background:rgba(56,189,248,.1);color:var(--cyan);padding:2px 7px;border-radius:6px;font-size:.9em;word-break:break-word}
+.codeblock{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#04101f;border:1px solid var(--line2);border-radius:12px;padding:12px 14px}
+.codeblock code{flex:1;min-width:0;font-family:"IBM Plex Mono",monospace;font-size:.92rem;color:#b7f4e8;white-space:pre-wrap;word-break:break-word;padding-bottom:2px}
+.copy-btn{flex:none;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:8px 13px;font-size:.85rem;font-weight:600;min-height:40px}
+.copy-btn:hover{color:var(--teal);border-color:var(--teal)}
+
+/* history + final */
+.history{border:1px solid var(--line2);border-radius:var(--radius);background:var(--panel);padding:26px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start}
+.history .stamp{font-family:"IBM Plex Mono",monospace;color:var(--amber);border:1.5px solid rgba(251,191,36,.5);border-radius:10px;padding:12px 16px;text-align:center;transform:rotate(-3deg);font-size:.82rem;line-height:1.5}
+.history .stamp b{display:block;font-size:1.05rem}
+.history p{color:var(--muted);margin:0 0 12px}
+.history p:last-child{margin-bottom:0}
+.history strong{color:var(--text)}
+.final{text-align:center;padding:72px 0 80px}
+.final h2{font-size:clamp(1.9rem,5vw,2.8rem)}
+.final p{color:var(--muted);max-width:36rem;margin:0 auto 28px}
+footer{border-top:1px solid var(--line2);padding:26px 0 34px;color:var(--faint);font-size:.9rem}
+.foot-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--cyan);text-decoration:none;padding:8px 0;display:inline-block;min-height:40px}
+footer a:hover{text-decoration:underline}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:36px;padding-top:44px}
+  .levels,.play-grid{grid-template-columns:1fr 1fr}
+  .tech-grid{grid-template-columns:1fr 1fr}
+  .about-grid{grid-template-columns:1fr}
+  .demo{grid-template-columns:1fr}
+  .demo-panel{min-width:0}
+}
+@media (max-width:620px){
+  .wrap{width:calc(100% - 32px)}
+  .nav-links a:not(.nav-gh){display:none}
+  .stats{grid-template-columns:1fr 1fr}
+  .levels,.play-grid,.tech-grid{grid-template-columns:1fr}
+  section{padding:44px 0}
+  .mock-row{grid-template-columns:1fr}
+  .history{grid-template-columns:1fr}
+  .history .stamp{justify-self:start}
+  /* table becomes stacked rows */
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tbody tr{padding:14px 18px}
+  td{padding:2px 0}
+  td.file{padding-bottom:4px}
+  .step{grid-template-columns:minmax(0,1fr);gap:10px}
+  .btn{width:100%;justify-content:center}
+  .cta-row .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"></div>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>CODEBREAKERS</a>
+    <div class="nav-links">
+      <a href="#levels">Levels</a>
+      <a href="#how">How it plays</a>
+      <a href="#tech">Tech stack</a>
+      <a href="#run">Run it</a>
+      <a class="nav-gh" href="https://github.com/asriramasrinithi-cmd/CODEBREAKERS" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap hero" id="top">
+  <div>
+    <span class="case-tag"><i aria-hidden="true"></i>Educational CS game &middot; Python + MySQL</span>
+    <h1>CODE<span class="break">BREAKERS</span></h1>
+    <p class="tagline">A detective game that teaches computer science, one case at a time.</p>
+    <p class="lede">Work through six levels of questions, unlock clues and suspects as you advance, and protect your three lives. Score points, earn XP, build streaks, and climb the leaderboard, with your progress saved so you can pick up the case later.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/asriramasrinithi-cmd/CODEBREAKERS" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        View code on GitHub
+      </a>
+      <a class="btn btn-ghost" href="#levels">Explore the levels</a>
+    </div>
+    <p class="repo-line">Public repository: <a href="https://github.com/asriramasrinithi-cmd/CODEBREAKERS" target="_blank" rel="noopener">github.com/asriramasrinithi-cmd/CODEBREAKERS</a></p>
+
+    <div class="stats">
+      <div class="stat"><b>6</b><span>Levels, cleared in order</span></div>
+      <div class="stat"><b>3</b><span>Lives in every level</span></div>
+      <div class="stat"><b>PBKDF2</b><span>Salted password hashing</span></div>
+      <div class="stat"><b>MySQL</b><span>Progress, profiles, scores</span></div>
+    </div>
+  </div>
+
+  <div class="mock" role="img" aria-label="Stylised mock of the CODEBREAKERS game screen showing the Binary Hunt level, score, XP bar, three lives, a clue and a suspect panel">
+    <div class="mock-bar" aria-hidden="true">
+      <span class="dot" style="background:#fb7185"></span>
+      <span class="dot" style="background:#fbbf24"></span>
+      <span class="dot" style="background:#2dd4bf"></span>
+      <span class="mock-title">CODEBREAKERS &middot; main.py</span>
+    </div>
+    <div class="mock-body" aria-hidden="true">
+      <div class="mock-head">
+        <div>
+          <div class="mock-case">Case 01 &middot; In progress</div>
+          <div class="mock-level">Binary Hunt</div>
+        </div>
+        <div class="hud">
+          <span class="chip">Score <b>1,250</b></span>
+          <span class="chip"><span class="heart">&#10084;&#10084;&#10084;</span></span>
+        </div>
+      </div>
+      <div class="xpbar"><i></i></div>
+      <div class="xp-label"><span>XP progress</span><span>Streak x4</span></div>
+      <div class="mock-q">
+        <span class="qtag">Evidence recovered</span>
+        <p>A coded note was left at the scene. Decode the binary to reveal what it hides.</p>
+        <div class="binary">01000011 01010011</div>
+      </div>
+      <div class="mock-row">
+        <div class="mini">
+          <h4>Clue</h4>
+          <p><span class="unlocked">Unlocked.</span> New clues appear as you advance through the level.</p>
+        </div>
+        <div class="mini">
+          <h4>Suspect</h4>
+          <p><span class="unlocked">Identified.</span> Suspects are revealed as the case develops.</p>
+        </div>
+      </div>
+    </div>
+    <p class="mock-note">Stylised interface mock drawn for this page, not a screenshot of the running game.</p>
+  </div>
+</header>
+
+<main>
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">About the project</span>
+      <h2>Learning CS by solving the case</h2>
+    </div>
+    <div class="about-grid">
+      <div>
+        <p>CODEBREAKERS is an <strong>interactive educational game</strong> built as a school Computer Science project. Instead of plain revision questions, each topic is wrapped in a detective case: you answer questions to progress, and the story responds as <strong>clues and suspects unlock</strong> along the way.</p>
+        <p>The game has a full player system behind it. You <strong>register and log in</strong> with your own account, earn <strong>score and XP</strong>, keep a <strong>streak</strong> going, and view a <strong>profile with achievements</strong>. A <strong>leaderboard</strong> ranks players, and <strong>progress is saved</strong> so a half-finished case can be resumed later.</p>
+        <p>Under the hood it is a desktop application: a <strong>PySide6 (Qt) interface</strong> in Python, backed by a <strong>MySQL database</strong> that stores accounts, questions, scores and progress. Questions are <strong>seeded automatically</strong> when the database is set up, so the game is ready to play on first run.</p>
+      </div>
+      <aside class="casefile" aria-label="Project summary">
+        <dl>
+          <div class="row"><dt>Type</dt><dd>Educational detective game</dd></div>
+          <div class="row"><dt>Levels</dt><dd>6, cleared in order</dd></div>
+          <div class="row"><dt>Interface</dt><dd>PySide6 (Qt) desktop GUI</dd></div>
+          <div class="row"><dt>Database</dt><dd>MySQL</dd></div>
+          <div class="row"><dt>Accounts</dt><dd>Register, login, profile</dd></div>
+          <div class="row"><dt>Source</dt><dd>Public on GitHub</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="levels">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">The cases</span>
+      <h2>Six levels, cleared in order</h2>
+      <p>Each level is a case on a computer science topic. You work through them in sequence, and clearing one opens the next.</p>
+    </div>
+    <div class="levels">
+      <article class="level" data-num="1">
+        <span class="lvl-tag">Level 1</span>
+        <h3>Binary Hunt</h3>
+        <p>The opening case. Hunt through binary to crack the first code and start building your score, XP and streak.</p>
+      </article>
+      <article class="level" data-num="2">
+        <span class="lvl-tag">Level 2</span>
+        <h3>Python Logic</h3>
+        <p>The trail leads into Python. Reason through program logic to keep the investigation moving.</p>
+      </article>
+      <article class="level" data-num="3">
+        <span class="lvl-tag">Level 3</span>
+        <h3>SQL Vault</h3>
+        <p>Break into the vault with SQL. Query your way to the evidence locked inside the database.</p>
+      </article>
+      <article class="level locked" data-num="4">
+        <span class="lvl-tag">Level 4</span>
+        <h3>Further cases</h3>
+        <p>The investigation continues into more computer science topics, with new clues and suspects to uncover.</p>
+      </article>
+      <article class="level locked" data-num="5">
+        <span class="lvl-tag">Level 5</span>
+        <h3>Further cases</h3>
+        <p>Deeper into the case file. Every level cleared unlocks the next stage of the story.</p>
+      </article>
+      <article class="level locked" data-num="6">
+        <span class="lvl-tag">Level 6</span>
+        <h3>Final case</h3>
+        <p>The last of the six levels. Finish it to complete the full set and top the leaderboard.</p>
+      </article>
+    </div>
+    <p class="lock-note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span>Levels unlock in sequence: finish a case to open the next one. Across the full set of six, the cases cover more computer science topics beyond the first three.</span>
+    </p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Gameplay</span>
+      <h2>How it plays</h2>
+      <p>A real game loop wrapped around the questions, with accounts, risk and rewards on every level.</p>
+    </div>
+    <div class="play-grid">
+      <article class="feature">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></div>
+        <h3>Accounts, done properly</h3>
+        <p>Register and log in with your own account. Passwords are stored with <b>salted PBKDF2 hashing</b>, never as plain text.</p>
+      </article>
+      <article class="feature">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.7-9C.7 8.6 2.6 5 6 5c2 0 3.4 1.1 6 3.6C14.6 6.1 16 5 18 5c3.4 0 5.3 3.6 3.7 7-2.2 4.4-9.7 9-9.7 9z"/></svg></div>
+        <h3>Three lives per level</h3>
+        <p>Every level gives you <b>3 lives</b>. Wrong answers cost you, so guessing your way through a case is risky.</p>
+      </article>
+      <article class="feature">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></div>
+        <h3>Score, XP and streaks</h3>
+        <p>Correct answers build your <b>score and XP</b>, and consecutive correct answers grow a <b>streak</b>. Clearing a level pays a <b>completion bonus</b>.</p>
+      </article>
+      <article class="feature">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <h3>Hints at a price</h3>
+        <p>Stuck on a question? A hint costs <b>50 points</b>, and a wrong answer costs <b>25</b>, so help is always there if you are willing to pay for it.</p>
+      </article>
+      <article class="feature">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
+        <h3>Clues and suspects</h3>
+        <p>The detective story unfolds as you play. <b>Clues and suspects unlock</b> as you advance through each level.</p>
+      </article>
+      <article class="feature">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></div>
+        <h3>Profile and leaderboard</h3>
+        <p>Your <b>profile tracks achievements</b>, the <b>leaderboard</b> ranks every player, and <b>progress saving</b> lets you resume a case later.</p>
+      </article>
+    </div>
+
+    <div class="demo">
+      <div>
+        <h3>Feel the scoring rules</h3>
+        <p>A small taste of the stakes, using the game's real penalties. Start from a demo score of 500: take a hint and it costs 50, answer wrong and it costs 25 and a life. Lose all three lives and the level is over. In the full game, correct answers, streaks and the level completion bonus push your score back up.</p>
+      </div>
+      <div class="demo-panel">
+        <div class="demo-score"><span id="demoScore">500</span><small>Demo score</small></div>
+        <div class="demo-lives" id="demoLives" aria-label="3 lives remaining"></div>
+        <p class="demo-msg" id="demoMsg" role="status">Three lives. Spend them wisely, detective.</p>
+        <div class="demo-btns">
+          <button class="dbtn" id="btnHint" type="button">Take a hint (-50)</button>
+          <button class="dbtn" id="btnWrong" type="button">Wrong answer (-25)</button>
+          <button class="dbtn reset" id="btnReset" type="button">Reset demo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="tech">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Under the hood</span>
+      <h2>Tech stack</h2>
+      <p>A Python desktop app with a real database behind the game systems.</p>
+    </div>
+    <div class="tech-grid">
+      <article class="tech">
+        <span class="tname">Python</span>
+        <h3>Game logic</h3>
+        <p>The whole application is written in Python, from the screens to the scoring engine.</p>
+      </article>
+      <article class="tech">
+        <span class="tname">PySide6</span>
+        <h3>Qt desktop GUI</h3>
+        <p>The interface is built with PySide6, the Qt framework for Python, giving a native desktop window.</p>
+      </article>
+      <article class="tech">
+        <span class="tname">MySQL</span>
+        <h3>Database</h3>
+        <p>Accounts, questions, scores, XP and saved progress live in MySQL, connected through mysql-connector-python.</p>
+      </article>
+      <article class="tech">
+        <span class="tname">Auto-seeded</span>
+        <h3>Questions ready to go</h3>
+        <p>Questions are seeded automatically when the database is created, so there is no manual setup of game content.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="files">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Source tour</span>
+      <h2>Project files</h2>
+      <p>The codebase is split into focused modules, each with one clear job.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">File</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td class="file">main.py</td><td>The application entry point and its screens: login, registration, levels, gameplay, profile and leaderboard.</td></tr>
+          <tr><td class="file">database.py</td><td>MySQL access layer for accounts, scores, XP, achievements and saved progress.</td></tr>
+          <tr><td class="file">database.sql</td><td>The database schema that defines the tables behind the game.</td></tr>
+          <tr><td class="file">game.py</td><td>Scoring rules: points, XP, lives, streaks, hint and wrong-answer penalties, and the completion bonus.</td></tr>
+          <tr><td class="file">levels.py</td><td>Level content: the questions, clues and suspects for each case.</td></tr>
+          <tr><td class="file">config.py</td><td>Settings, including the MySQL connection details you fill in before running.</td></tr>
+          <tr><td class="file">run_tests.py</td><td>Test runner for checking the project behaves as expected.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="run">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Try it yourself</span>
+      <h2>How to run it</h2>
+      <p>Clone the repository, point it at your MySQL server, and the game sets itself up.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num" aria-hidden="true">1</div>
+        <div>
+          <h3>Set your MySQL password</h3>
+          <p>Open <code class="inline">config.py</code> and replace the placeholder with your own MySQL password.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" aria-hidden="true">2</div>
+        <div>
+          <h3>Install the dependencies</h3>
+          <div class="codeblock"><code>pip install -r requirements.txt</code><button class="copy-btn" type="button" data-copy="pip install -r requirements.txt">Copy</button></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num" aria-hidden="true">3</div>
+        <div>
+          <h3>Launch the game</h3>
+          <div class="codeblock"><code>py main.py</code><button class="copy-btn" type="button" data-copy="py main.py">Copy</button></div>
+          <p style="margin-top:12px">On first run, the <code class="inline">codebreakers_final</code> database is created automatically and the questions are seeded, so you can register and start the first case straight away.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="history">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">History</span>
+      <h2>From school project to public repo</h2>
+    </div>
+    <div class="history">
+      <div class="stamp">Published on GitHub<b>28 Dec 2026</b></div>
+      <div>
+        <p>CODEBREAKERS was built as a <strong>school Computer Science project</strong>: a complete game with accounts, a database, scoring systems and six levels of detective cases, rather than a single-file exercise.</p>
+        <p>Exact development dates before December 2026 are <strong>unavailable</strong> and are marked as such rather than reconstructed. What is on record is the publication: the project was <strong>published on GitHub on 28 December 2026</strong>, where the full source is public.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <span class="kicker">Case open</span>
+    <h2>Read the code. Run the game.</h2>
+    <p>The full source, including the scoring engine, level content and database schema, is public on GitHub.</p>
+    <a class="btn btn-primary" href="https://github.com/asriramasrinithi-cmd/CODEBREAKERS" target="_blank" rel="noopener">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      View code on GitHub
+    </a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>CODEBREAKERS: an educational computer science game built with Python, PySide6 and MySQL.</span>
+    <a href="https://github.com/asriramasrinithi-cmd/CODEBREAKERS" target="_blank" rel="noopener">github.com/asriramasrinithi-cmd/CODEBREAKERS</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var score = 500, lives = 3;
+  var scoreEl = document.getElementById('demoScore');
+  var livesEl = document.getElementById('demoLives');
+  var msgEl = document.getElementById('demoMsg');
+  var hintBtn = document.getElementById('btnHint');
+  var wrongBtn = document.getElementById('btnWrong');
+  var resetBtn = document.getElementById('btnReset');
+
+  function render(){
+    scoreEl.textContent = score;
+    var hearts = '';
+    for (var i = 0; i < 3; i++){
+      hearts += i < lives ? '<span aria-hidden="true">&#10084;</span>' : '<span class="lost" aria-hidden="true">&#10084;</span>';
+    }
+    livesEl.innerHTML = hearts;
+    livesEl.setAttribute('aria-label', lives + (lives === 1 ? ' life' : ' lives') + ' remaining');
+    var over = lives <= 0;
+    hintBtn.disabled = over || score < 50;
+    wrongBtn.disabled = over;
+  }
+  hintBtn.addEventListener('click', function(){
+    if (lives <= 0 || score < 50) return;
+    score -= 50;
+    msgEl.textContent = 'Hint taken. That cost 50 points, just like in the game.';
+    render();
+  });
+  wrongBtn.addEventListener('click', function(){
+    if (lives <= 0) return;
+    score = Math.max(0, score - 25);
+    lives -= 1;
+    msgEl.textContent = lives > 0
+      ? 'Wrong answer: minus 25 points and one life gone.'
+      : 'Out of lives. In the game, the level ends here.';
+    render();
+  });
+  resetBtn.addEventListener('click', function(){
+    score = 500; lives = 3;
+    msgEl.textContent = 'Three lives. Spend them wisely, detective.';
+    render();
+  });
+  render();
+
+  var copyBtns = document.querySelectorAll('[data-copy]');
+  copyBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-copy');
+      function done(){
+        btn.textContent = 'Copied';
+        setTimeout(function(){ btn.textContent = 'Copy'; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, done);
+      } else { done(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
